@@ -1,11 +1,11 @@
 # PlexRPC API v2 — Contract
 
 Status: **Draft** (for PlexRPC client 2.6.0+)
-Base URL: `https://api.example.com/v2`
+Base URL: `https://<api-host>/v2`
 
 The v1 API (`/api/*`) stays on the legacy Worker for clients ≤ 2.5 and is frozen.
 `/v2/*` is served by a separate Worker attached via the route
-`api.example.com/v2/*` (routes take precedence over the legacy Custom Domain).
+`<api-host>/v2/*` (routes take precedence over the legacy Custom Domain).
 
 ---
 

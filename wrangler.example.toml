@@ -4,6 +4,7 @@ compatibility_date = "2026-12-01"
 
 # Only /v2/* — everything else on this hostname stays on the legacy Worker (Custom Domain).
 # Routes take precedence over Custom Domains on the same hostname.
+# Copy this file to wrangler.toml (git-ignored) and put the real API host in the route below.
 routes = [
   { pattern = "api.example.com/v2/*", zone_name = "example.com" }
 ]
