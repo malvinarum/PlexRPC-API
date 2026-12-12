@@ -1,5 +1,9 @@
 # PlexRPC API (v2)
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/malvinarum/PlexRPC-API/blob/main/LICENSE)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa)](https://github.com/sponsors/malvinarum)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow)](https://www.buymeacoffee.com/malvinarum)
+
 Cloudflare Worker backend for [Plex Rich Presence](https://github.com/malvinarum/Plex-Rich-Presence) 2.6+.
 Serves `https://<api-host>/v2/*`. The API contract is in [docs/API_v2.md](docs/API_v2.md).
 
@@ -37,3 +41,16 @@ Secrets: `npx wrangler secret put DISCORD_CLIENT_ID` (same for `TMDB_READ_TOKEN`
 Bindings are declared in `wrangler.toml` (copied from `wrangler.example.toml`; the `RELEASES` KV namespace
 already exists). The Worker is attached by the route `<api-host>/v2/*` set there; after deploying, check that
 both `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still answer.
+
+## License
+
+This project is licensed under the [GPL-3.0 license](LICENSE). Feel free to fork, modify, and distribute it, as long as
+derivative works are also released as open source under GPL-3.0.
+
+## Disclaimer
+
+**PlexRPC** is a community-developed, open-source project. It is **not** affiliated, associated, authorized, endorsed
+by, or in any way officially connected with **Plex, Inc.**, **Discord Inc.**, or any of their subsidiaries or affiliates.
+
+- The official Plex website can be found at <https://www.plex.tv>.
+- The official Discord website can be found at <https://discord.com>.
