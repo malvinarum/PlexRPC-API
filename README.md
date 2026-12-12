@@ -118,12 +118,12 @@ npm run dev          # local Worker at http://localhost:8787/v2/health
 `npm run dev` needs a `.dev.vars` file with the three secrets (git-ignored; copy
 [`.dev.vars.example`](.dev.vars.example)).
 
-## License
+## 📜 License
 
 This project is licensed under the [GPL-3.0 license](LICENSE). Feel free to fork, modify, and distribute it, as long as
 derivative works are also released as open source under GPL-3.0.
 
-## Disclaimer
+## ⚠️ Disclaimer
 
 **PlexRPC** is a community-developed, open-source project. It is **not** affiliated, associated, authorized, endorsed
 by, or in any way officially connected with **Plex, Inc.**, **Discord Inc.**, or any of their subsidiaries or affiliates.
