@@ -1,24 +1,39 @@
 import { Hono } from "hono";
+import type { AppEnv } from "./env";
+import { analytics } from "./lib/analytics";
+import { requireClient } from "./lib/client";
+import { reply } from "./lib/respond";
+import { configRoute } from "./routes/config";
+import { metadataRoute } from "./routes/metadata";
 
-export interface Env {
-  DISCORD_CLIENT_ID: string;
-  TMDB_READ_TOKEN: string;
-  GOOGLE_BOOKS_API_KEY: string;
-}
+export type { Env } from "./env";
 
-const app = new Hono<{ Bindings: Env }>().basePath("/v2");
+const app = new Hono<AppEnv>().basePath("/v2");
+
+app.use("*", analytics);
 
 app.get("/health", (c) =>
-  c.json({ status: "ok", service: "plexrpc-api", api: "v2", build: "dev" })
+  reply(c, "ok", {
+    service: "plexrpc-api",
+    api: "v2",
+    build: c.env.CF_VERSION_METADATA?.tag || c.env.CF_VERSION_METADATA?.id?.slice(0, 8) || "dev",
+  })
 );
 
-// TODO: header validation middleware, /config, /metadata (docs/API_v2.md §2)
+app.use("/config", requireClient);
+app.use("/metadata", requireClient);
+app.route("/config", configRoute);
+app.route("/metadata", metadataRoute);
 
-app.notFound((c) => c.json({ status: "not_found_route", message: "Unknown endpoint." }, 404));
+app.notFound((c) => reply(c, "not_found_route", { message: "Unknown endpoint." }));
 
 app.onError((err, c) => {
-  console.error("[internal_error]", err);
-  return c.json({ status: "internal_error", message: "Something went wrong.", cache_ttl: 60 }, 500);
+  const client = c.get("client");
+  console.error(
+    `[internal_error] ${c.req.path} v${client?.version ?? "?"} client=${client?.uuidHash.slice(0, 12) ?? "?"}`,
+    err
+  );
+  return reply(c, "internal_error", { message: "Something went wrong.", cache_ttl: 60 });
 });
 
 export default app;

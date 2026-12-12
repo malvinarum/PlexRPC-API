@@ -105,6 +105,10 @@ Called at startup and then every `config_ttl` seconds (and on demand from the tr
 ```
 
 - `update.release` is `null` when `available` is `false`.
+- `update.min_version` is `null` while no minimum is set; `latest_version` then equals `current_version` if no newer
+  release exists.
+- The server only offers a release whose `url` passes rule 1 below and whose `sha256`/`size` are well-formed;
+  a bad KV record is ignored (logged), never sent.
 - `update.required: true` means the client is below `min_version`. `/v2/config` still answers `200`
   (so the client can show the update UI); `/v2/metadata` answers `426`.
 - `announcement` (optional, usually `null`): `{ "id": "2026-12-outage", "level": "info"|"warning", "text": "...", "url": "..." }`.
@@ -172,9 +176,12 @@ For movie/tv the first result **with a poster** is used, not merely the first re
 ## 3. Server behaviour (non-normative for clients)
 
 - **Rate limiting:** Cloudflare Rate Limiting binding, keyed by `X-Client-UUID`, ~30 requests / 60 s for
-  `/v2/metadata`. `/v2/config` has a separate, looser limit. Exceeding returns `429` with `Retry-After`.
+  `/v2/metadata`. `/v2/config` has a separate limit of 10 / 60 s (normal use is one call per 6 h).
+  Exceeding returns `429` with `Retry-After: 60`. Order on `/v2/metadata`: parameter check → `min_version`
+  (`426`) → rate limit → cache → upstream.
 - **Caching:** Cloudflare Cache API, key = `type` + normalised `q` (trimmed, lowercased, collapsed spaces) +
-  optional params. TTLs: match 24 h, not found 1 h, upstream error 5 min.
+  optional params. TTLs: match 24 h, not found 1 h, upstream error 5 min. A cache hit returns the
+  *remaining* lifetime as `cache_ttl`, so client and edge expire together.
 - **Timeouts:** every upstream request is aborted after 2.5 s → `502 upstream_error`.
 - **Release data:** stored in Workers KV, not environment variables:
   - `release:latest` → the `release` object from §2.2
