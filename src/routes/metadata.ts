@@ -112,6 +112,7 @@ function lookup(query: MetadataQuery, env: AppEnv["Bindings"]): Promise<Match | 
     case "music":
       return lookupDeezer(query);
     case "book":
+      // The key is optional: without it Google Books still answers, but with a much smaller shared quota.
       return lookupGoogleBooks(query, env.GOOGLE_BOOKS_API_KEY);
   }
 }
