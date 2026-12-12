@@ -66,13 +66,9 @@ jobs:
       - run: npm ci
 
       - name: Write production config
-        # GitHub masks the secrets themselves; also mask the zone (the host minus its first label), which
-        # wrangler prints after deploying.
-        run: |
-          echo "::add-mask::${API_HOST#*.}"
-          node scripts/production-config.mjs
+        run: node scripts/production-config.mjs
         env:
-          API_HOST: ${{ secrets.API_HOST }}
+          API_HOST: ${{ vars.API_HOST }}
           RELEASES_KV_ID: ${{ secrets.RELEASES_KV_ID }}
 
       - name: Deploy this commit
@@ -89,7 +85,7 @@ jobs:
 
       - name: Check the live API runs this commit
         env:
-          API_HOST: ${{ secrets.API_HOST }}
+          API_HOST: ${{ vars.API_HOST }}
         run: |
           for i in $(seq 1 12); do
             health=$(curl -fsS "https://${API_HOST}/v2/health" || true)

@@ -36,7 +36,7 @@ The official API runs exactly the code in this repository, and you can check tha
 
 1. Every push to `main` is tested and then deployed by the public [CI workflow](.github/workflows/ci.yml). Nobody
    uploads code by hand.
-2. Open `https://<api-host>/v2/health` (the address PlexRPC talks to). It names the commit that is running and the
+2. Open [`https://plexrpc-api.malvinarum.com/v2/health`](https://plexrpc-api.malvinarum.com/v2/health), the address PlexRPC talks to. It names the commit that is running and the
    workflow run that deployed it:
 
    ```json
@@ -53,9 +53,9 @@ The official API runs exactly the code in this repository, and you can check tha
 3. Follow `source` to read that exact code, and `deploy_run` to see the tests pass and the deploy happen. The run's
    last step reads `/v2/health` back and fails if the live API isn't on that commit.
 
-The only things not in the repository are the API keys and the production hostname. The production config is
+The only things not in the repository are the API keys. The production config is
 generated from the public `wrangler.toml` by [`scripts/production-config.mjs`](scripts/production-config.mjs), which
-changes nothing but the Worker name, the route and the KV namespace id. A deploy made any other way shows
+changes nothing but the Worker name, the route (`plexrpc-api.malvinarum.com/v2/*`) and the KV namespace id. A deploy made any other way shows
 `"commit": null`.
 
 What this can't do: Cloudflare doesn't publish a signature of the code a Worker runs, so this is a public paper trail,
@@ -128,7 +128,7 @@ well-formed. New values reach clients within about a minute.
 
 ## 📡 API Endpoints
 
-Base URL: `https://<api-host>/v2`. The full contract is in [docs/API_v2.md](docs/API_v2.md).
+Base URL: `https://plexrpc-api.malvinarum.com/v2` (or your own deployment's address). The full contract is in [docs/API_v2.md](docs/API_v2.md).
 
 | Endpoint | Purpose |
 |---|---|
