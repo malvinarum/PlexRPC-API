@@ -35,7 +35,6 @@ binding = "ANALYTICS"
 dataset = "plexrpc_api_v2"
 
 # Release data: release:latest (JSON) and config:min_version (text), written by the client's release workflow.
-# Create it first:  npx wrangler kv namespace create RELEASES   then paste the id below and uncomment.
-# [[kv_namespaces]]
-# binding = "RELEASES"
-# id = "<kv-namespace-id>"
+[[kv_namespaces]]
+binding = "RELEASES"
+id = "e0d6fc76480a40ef8b92d1eb46922998"

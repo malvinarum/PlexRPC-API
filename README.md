@@ -31,6 +31,6 @@ GOOGLE_BOOKS_API_KEY="..."
 ## Deployment
 
 Secrets: `npx wrangler secret put DISCORD_CLIENT_ID` (same for `TMDB_READ_TOKEN`, `GOOGLE_BOOKS_API_KEY`).
-Bindings are declared in `wrangler.toml`; the `RELEASES` KV namespace must be created once and its id filled in.
+Bindings are declared in `wrangler.toml` (`RELEASES` KV namespace already created).
 The Worker is attached by the route `api.example.com/v2/*`; after deploying, check that both
 `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still answer.
