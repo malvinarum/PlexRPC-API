@@ -62,8 +62,10 @@ export async function readReleaseData(env: Env): Promise<{ release: Release | nu
 
 /** The single place where update availability is decided (docs/API_v2.md §1.4). */
 export function buildUpdateInfo(clientVersion: string, release: Release | null, minVersion: string | null): UpdateInfo {
-  const client = parseVersion(clientVersion)!;
-  const latest = release ? parseVersion(release.version)! : null;
+  // The client middleware only lets valid versions through; fail loudly if that ever changes.
+  const client = parseVersion(clientVersion);
+  if (!client) throw new Error(`buildUpdateInfo: invalid client version "${clientVersion}"`);
+  const latest = release ? parseVersion(release.version) : null; // validateRelease checked it; null = no offer
   const min = minVersion ? parseVersion(minVersion) : null;
 
   const available = latest !== null && compareVersions(latest, client) > 0;

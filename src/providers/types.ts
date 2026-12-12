@@ -26,7 +26,7 @@ export class UpstreamError extends Error {
 }
 
 export const UPSTREAM_TIMEOUT_MS = 2500;
-export const USER_AGENT = "PlexRPC-API/2 (+https://github.com/malvinarum/PlexRPC-API-v2)";
+export const USER_AGENT = "PlexRPC-API/2 (+https://github.com/malvinarum/PlexRPC-API)";
 
 export async function fetchJson(provider: string, url: string, headers: Record<string, string> = {}): Promise<any> {
   let res: Response;

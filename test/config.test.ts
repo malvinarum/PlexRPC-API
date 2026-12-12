@@ -137,6 +137,7 @@ describe("buildUpdateInfo / validateRelease", () => {
   it("compares numerically", () => {
     const r = { ...RELEASE, version: "2.10.0" };
     expect(buildUpdateInfo("2.9.0", r, "2.10.0")).toMatchObject({ available: true, required: true });
+    expect(() => buildUpdateInfo("not-a-version", r, null)).toThrow(/invalid client version/);
   });
   it("rejects malformed release records", () => {
     expect(validateRelease({ ...RELEASE, sha256: "ABC" })).toBeNull();
