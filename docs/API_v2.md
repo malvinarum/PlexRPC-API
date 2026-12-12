@@ -68,11 +68,25 @@ Comparison logic lives in one function in the Worker and is unit-tested.
 
 ### 2.1 `GET /v2/health`
 
-No headers required. For uptime checks and route verification.
+No headers required. For uptime checks, route verification and checking which code is running.
 
 ```json
-{ "status": "ok", "service": "plexrpc-api", "api": "v2", "build": "a1b2c3d" }
+{
+  "status": "ok",
+  "service": "plexrpc-api",
+  "api": "v2",
+  "build": "a1b2c3d",
+  "commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "source": "https://github.com/malvinarum/PlexRPC-API/tree/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "deploy_run": "https://github.com/malvinarum/PlexRPC-API/actions/runs/12345678901",
+  "version_id": "9a0cb4e9"
+}
 ```
+
+- `commit`, `source`, `deploy_run` come from the deploy workflow (`GIT_COMMIT`, `SOURCE_REPO`, `DEPLOY_RUN_ID` vars).
+  They are `null` for any deploy made outside it (local `wrangler deploy`, `wrangler dev`, the Deploy button).
+- `build` is the short commit, or else the Cloudflare version tag or id, or `dev`.
+- `version_id` is the Cloudflare Worker version (first 8 characters), as shown in the Cloudflare dashboard.
 
 ### 2.2 `GET /v2/config`
 

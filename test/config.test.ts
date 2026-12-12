@@ -8,7 +8,33 @@ describe("GET /v2/health", () => {
   it("answers without client headers", async () => {
     const { res, body } = await call("/v2/health", makeEnv(), {});
     expect(res.status).toBe(200);
-    expect(body).toMatchObject({ status: "ok", service: "plexrpc-api", api: "v2", build: "dev" });
+    expect(body).toMatchObject({ status: "ok", service: "plexrpc-api", api: "v2", build: "dev", commit: null,
+      source: null, deploy_run: null, version_id: null });
+  });
+
+  it("links a CI deploy to its commit and workflow run", async () => {
+    const sha = "282a3049f1c0b6d7e8a9b0c1d2e3f4a5b6c7d8e9";
+    const env = makeEnv({
+      GIT_COMMIT: sha, SOURCE_REPO: "https://github.com/malvinarum/PlexRPC-API", DEPLOY_RUN_ID: "49014470734",
+      CF_VERSION_METADATA: { id: "9a0cb4e9-1111-2222-3333-444455556666", tag: "282a304", timestamp: "" },
+    });
+    const { body } = await call("/v2/health", env, {});
+    expect(body).toMatchObject({
+      build: "282a304",
+      commit: sha,
+      source: `https://github.com/malvinarum/PlexRPC-API/tree/${sha}`,
+      deploy_run: "https://github.com/malvinarum/PlexRPC-API/actions/runs/49014470734",
+      version_id: "9a0cb4e9",
+    });
+  });
+
+  it("shows a manual deploy as one without a commit", async () => {
+    const env = makeEnv({
+      GIT_COMMIT: "not-a-sha", SOURCE_REPO: "https://evil.example/x/y", DEPLOY_RUN_ID: "12; drop",
+      CF_VERSION_METADATA: { id: "9a0cb4e9-1111-2222-3333-444455556666", tag: "", timestamp: "" },
+    });
+    const { body } = await call("/v2/health", env, {});
+    expect(body).toMatchObject({ build: "9a0cb4e9", commit: null, source: null, deploy_run: null, version_id: "9a0cb4e9" });
   });
 });
 

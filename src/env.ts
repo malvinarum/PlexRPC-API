@@ -12,6 +12,11 @@ export interface Env {
   CONFIG_LIMITER?: RateLimit;
   ANALYTICS?: AnalyticsEngineDataset;
   CF_VERSION_METADATA?: WorkerVersionMetadata;
+
+  // Set by the deploy workflow (--var), shown by /v2/health so anyone can match the running code to a commit
+  GIT_COMMIT?: string;
+  SOURCE_REPO?: string;
+  DEPLOY_RUN_ID?: string;
 }
 
 export interface Client {

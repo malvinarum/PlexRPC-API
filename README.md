@@ -30,6 +30,37 @@ the client when a new version is out, so the app can update itself.
 - **📊 Privacy-friendly stats:** Anonymous counts per endpoint, app version and country. The client id is hashed, and
   media titles or search queries are never stored.
 
+## 🔍 Transparency
+
+The official API runs exactly the code in this repository, and you can check that yourself:
+
+1. Every push to `main` is tested and then deployed by the public [CI workflow](.github/workflows/ci.yml). Nobody
+   uploads code by hand.
+2. Open `https://<api-host>/v2/health` (the address PlexRPC talks to). It names the commit that is running and the
+   workflow run that deployed it:
+
+   ```json
+   {
+     "status": "ok", "service": "plexrpc-api", "api": "v2",
+     "build": "282a304",
+     "commit": "282a3049f1c0b6d7e8a9b0c1d2e3f4a5b6c7d8e9",
+     "source": "https://github.com/malvinarum/PlexRPC-API/tree/282a3049f1c0b6d7e8a9b0c1d2e3f4a5b6c7d8e9",
+     "deploy_run": "https://github.com/malvinarum/PlexRPC-API/actions/runs/49014470734",
+     "version_id": "9a0cb4e9"
+   }
+   ```
+
+3. Follow `source` to read that exact code, and `deploy_run` to see the tests pass and the deploy happen. The run's
+   last step reads `/v2/health` back and fails if the live API isn't on that commit.
+
+The only things not in the repository are the API keys and the production hostname. The production config is
+generated from the public `wrangler.toml` by [`scripts/production-config.mjs`](scripts/production-config.mjs), which
+changes nothing but the Worker name, the route and the KV namespace id. A deploy made any other way shows
+`"commit": null`.
+
+What this can't do: Cloudflare doesn't publish a signature of the code a Worker runs, so this is a public paper trail,
+not cryptographic proof. Releases of the PlexRPC app itself carry GitHub build attestations, which are.
+
 ## 🛠️ Prerequisites
 
 - **Node.js 22.19+** and **npm 11+** (npm 10 crashes on this dependency set)
@@ -74,9 +105,13 @@ To serve it from your own domain, add a `routes` entry to [`wrangler.toml`](wran
 
 ### The official API
 
-`npm run deploy:prod` deploys the Worker `plexrpc-api-v2` with `wrangler.production.toml`, a git-ignored copy of
-`wrangler.toml` that adds the production route `<api-host>/v2/*` and the existing KV namespace id. After deploying,
-check that both `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still answer.
+Deployed by the `deploy` job of the [CI workflow](.github/workflows/ci.yml) on every push to `main`, from the
+`production` environment's secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `API_HOST` and
+`RELEASES_KV_ID`. The job checks `/v2/health` afterwards.
+
+For emergencies only, `npm run deploy:prod` deploys from a local `wrangler.production.toml` (generate it with
+`API_HOST=… RELEASES_KV_ID=… node scripts/production-config.mjs`). Such a deploy shows `"commit": null` in
+`/v2/health` until the next push to `main` deploys again.
 
 ## 📦 Publishing a release
 

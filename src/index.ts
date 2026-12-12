@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { AppEnv } from "./env";
 import { analytics } from "./lib/analytics";
 import { requireClient } from "./lib/client";
+import { provenance } from "./lib/provenance";
 import { reply } from "./lib/respond";
 import { configRoute } from "./routes/config";
 import { metadataRoute } from "./routes/metadata";
@@ -16,7 +17,7 @@ app.get("/health", (c) =>
   reply(c, "ok", {
     service: "plexrpc-api",
     api: "v2",
-    build: c.env.CF_VERSION_METADATA?.tag || c.env.CF_VERSION_METADATA?.id?.slice(0, 8) || "dev",
+    ...provenance(c.env),
   })
 );
 
