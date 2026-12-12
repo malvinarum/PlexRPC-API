@@ -5,46 +5,118 @@
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow)](https://www.buymeacoffee.com/malvinarum)
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/malvinarum/PlexRPC-API)
 
-Cloudflare Worker backend for [Plex Rich Presence](https://github.com/malvinarum/Plex-Rich-Presence) 2.6+.
-Serves `https://<api-host>/v2/*`. The API contract is in [docs/API_v2.md](docs/API_v2.md).
+The official serverless backend for **[PlexRPC](https://github.com/malvinarum/Plex-Rich-Presence)** 2.6 and newer.
 
-Clients up to 2.5 use the archived v1 Worker (`/api/*`).
+This Cloudflare Worker sits between the PlexRPC Windows client and the metadata services (TMDB, Deezer, Google Books).
+It keeps every API key on the server, turns "what's playing" into artwork and links for your Discord status, and tells
+the client when a new version is out, so the app can update itself.
+
+> Clients up to 2.5 talk to the archived v1 Worker (`/api/*`), which keeps running unchanged.
+
+## 🚀 Features
+
+- **🎬 Movies & TV:** Posters and TMDB links, matched by title and year (with a fallback search when the year is off).
+- **🎵 Music:** High-res album art and Deezer track links; the album name picks the right release when a track appears
+  on several.
+- **📖 Audiobooks:** Covers and book links from Google Books; the author helps find the right book.
+- **⚡ Fast & cached:** Answers are cached at Cloudflare's edge (matches for a day, misses for an hour) and the client is
+  told how long it may cache them too. Slow upstreams are cut off after 2.5 s instead of stalling your status.
+- **🔄 Self-update feed:** `/v2/config` offers the latest release with its SHA256 and size, so the client can download,
+  verify and install it with one click. A minimum version can be set to retire old clients.
+- **🛡️ Fair use:** Per-client rate limits (30 metadata / 10 config requests per minute) protect the API quotas.
+- **🔐 Keys stay secret:** TMDB, Google Books and the Discord application id live in Cloudflare's secret store, never in
+  the client.
+- **📊 Privacy-friendly stats:** Anonymous counts per endpoint, app version and country. The client id is hashed, and
+  media titles or search queries are never stored.
+
+## 🛠️ Prerequisites
+
+- **Node.js 22.19+** and **npm 11+** (npm 10 crashes on this dependency set)
+- **Cloudflare account** (the free plan is enough)
+- **API keys:**
+  - [TMDB](https://developer.themoviedb.org/docs/getting-started): the *API Read Access Token* (v4)
+  - [Google Books API](https://developers.google.com/books/docs/v1/using#APIKey) key
+  - A [Discord application](https://discord.com/developers/applications) id for the Rich Presence
+
+## 📥 Deployment
+
+### One click
+
+Press **Deploy to Cloudflare** above. Cloudflare forks the repository into your GitHub account, creates the `RELEASES`
+KV namespace, asks for the three secrets (see [`.dev.vars.example`](.dev.vars.example)) and deploys the Worker
+`plexrpc-api-selfhosted` to a `workers.dev` address.
+
+### From the command line
+
+1. **Install and log in:**
+
+   ```bash
+   npm install
+   npx wrangler login
+   ```
+
+2. **Set the secrets:**
+
+   ```bash
+   npx wrangler secret put DISCORD_CLIENT_ID
+   npx wrangler secret put TMDB_READ_TOKEN
+   npx wrangler secret put GOOGLE_BOOKS_API_KEY
+   ```
+
+3. **Deploy:**
+
+   ```bash
+   npm run deploy
+   ```
+
+To serve it from your own domain, add a `routes` entry to [`wrangler.toml`](wrangler.toml).
+
+### The official API
+
+`npm run deploy:prod` deploys the Worker `plexrpc-api-v2` with `wrangler.production.toml`, a git-ignored copy of
+`wrangler.toml` that adds the production route `<api-host>/v2/*` and the existing KV namespace id. After deploying,
+check that both `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still answer.
+
+## 📦 Publishing a release
+
+The client's self-update reads two keys from the `RELEASES` KV namespace:
+
+| Key | Value |
+|---|---|
+| `release:latest` | JSON: `version`, `url`, `sha256`, `size`, `notes_url`, `published_at` |
+| `config:min_version` | Text, e.g. `2.6.0`. Clients below it are asked to update and get no more artwork |
+
+A release is only offered if its `url` points to a
+[PlexRPC GitHub release](https://github.com/malvinarum/Plex-Rich-Presence/releases) and its hash and size are
+well-formed. New values reach clients within about a minute.
+
+## 📡 API Endpoints
+
+Base URL: `https://<api-host>/v2`. The full contract is in [docs/API_v2.md](docs/API_v2.md).
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /v2/health` | Uptime / route check, no headers needed |
-| `GET /v2/config` | Discord client id, update info (from KV), announcement |
-| `GET /v2/metadata` | Artwork + links: TMDB (movie/tv), Deezer (music), Google Books (book) |
+| `GET /v2/health` | Uptime and route check, no headers needed |
+| `GET /v2/config` | Discord client id, update info, announcement |
+| `GET /v2/metadata?type=…&q=…` | Artwork and links. `type` is `movie`, `tv`, `music` or `book`; optional `year`, `artist`, `album` |
 
-## Development
+**Headers** (all endpoints except `/health`):
+
+- `X-Client-UUID`: a random UUIDv4, created once per install.
+- `X-App-Version`: the client version, e.g. `2.6.0`.
+
+They're used for rate limiting and anonymous version stats, not for authentication.
+
+## 🧑‍💻 Development
 
 ```bash
-npm install          # npm 11+ (npm 10 crashes on this dependency set)
-npm test             # unit tests (Node, upstreams mocked)
+npm test             # unit tests (upstreams mocked)
 npm run typecheck
 npm run dev          # local Worker at http://localhost:8787/v2/health
 ```
 
-`npm run dev` needs a `.dev.vars` file (git-ignored; copy `.dev.vars.example`):
-
-```
-DISCORD_CLIENT_ID="..."
-TMDB_READ_TOKEN="..."      # TMDB API Read Access Token (v4 bearer)
-GOOGLE_BOOKS_API_KEY="..."
-```
-
-## Deployment
-
-**Your own copy:** use the *Deploy to Cloudflare* button above. It forks the repository into your account, creates the
-`RELEASES` KV namespace, asks for the three secrets (see `.dev.vars.example`) and deploys the Worker
-`plexrpc-api-selfhosted` to a `workers.dev` address. To serve it from your own domain, add a `routes` entry to
-`wrangler.toml`. From the command line the same is `npm run deploy` after setting the secrets with
-`npx wrangler secret put DISCORD_CLIENT_ID` (same for `TMDB_READ_TOKEN`, `GOOGLE_BOOKS_API_KEY`).
-
-**The official API:** `npm run deploy:prod` deploys the Worker `plexrpc-api-v2` with `wrangler.production.toml`, a
-git-ignored copy of `wrangler.toml` that adds the production route `<api-host>/v2/*` and the existing KV namespace
-id. After deploying, check that both `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still
-answer.
+`npm run dev` needs a `.dev.vars` file with the three secrets (git-ignored; copy
+[`.dev.vars.example`](.dev.vars.example)).
 
 ## License
 
