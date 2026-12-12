@@ -1,14 +1,9 @@
-name = "plexrpc-api-v2"
+# Public config: used by the "Deploy to Cloudflare" button and by `npm run dev` / `npm run deploy`.
+# Deploys to a workers.dev address; add a `routes` entry to serve it from your own domain.
+# The KV namespace has no id on purpose: Wrangler creates it on the first deploy.
+name = "plexrpc-api-selfhosted"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
-
-# Only /v2/* — everything else on this hostname stays on the legacy Worker (Custom Domain).
-# Routes take precedence over Custom Domains on the same hostname.
-# Copy this file to wrangler.toml (git-ignored) and put the real API host in the route below.
-routes = [
-  { pattern = "api.example.com/v2/*", zone_name = "example.com" }
-]
-
 [observability]
 enabled = true
 head_sampling_rate = 1
@@ -38,4 +33,3 @@ dataset = "plexrpc_api_v2"
 # Release data: release:latest (JSON) and config:min_version (text), written by the client's release workflow.
 [[kv_namespaces]]
 binding = "RELEASES"
-id = "e0d6fc76480a40ef8b92d1eb46922998"

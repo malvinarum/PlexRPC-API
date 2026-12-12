@@ -1,0 +1,3 @@
+DISCORD_CLIENT_ID="your Discord application id"
+TMDB_READ_TOKEN="your TMDB API Read Access Token (v4)"
+GOOGLE_BOOKS_API_KEY="your Google Books API key"

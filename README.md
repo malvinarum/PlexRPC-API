@@ -3,6 +3,7 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/malvinarum/PlexRPC-API/blob/main/LICENSE)
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa)](https://github.com/sponsors/malvinarum)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow)](https://www.buymeacoffee.com/malvinarum)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/malvinarum/PlexRPC-API)
 
 Cloudflare Worker backend for [Plex Rich Presence](https://github.com/malvinarum/Plex-Rich-Presence) 2.6+.
 Serves `https://<api-host>/v2/*`. The API contract is in [docs/API_v2.md](docs/API_v2.md).
@@ -24,10 +25,7 @@ npm run typecheck
 npm run dev          # local Worker at http://localhost:8787/v2/health
 ```
 
-Copy `wrangler.example.toml` to `wrangler.toml` first (git-ignored, so the real API host stays out of the
-repository) and set the route's hostname in it.
-
-`npm run dev` needs a `.dev.vars` file (git-ignored):
+`npm run dev` needs a `.dev.vars` file (git-ignored; copy `.dev.vars.example`):
 
 ```
 DISCORD_CLIENT_ID="..."
@@ -37,10 +35,16 @@ GOOGLE_BOOKS_API_KEY="..."
 
 ## Deployment
 
-Secrets: `npx wrangler secret put DISCORD_CLIENT_ID` (same for `TMDB_READ_TOKEN`, `GOOGLE_BOOKS_API_KEY`).
-Bindings are declared in `wrangler.toml` (copied from `wrangler.example.toml`; the `RELEASES` KV namespace
-already exists). The Worker is attached by the route `<api-host>/v2/*` set there; after deploying, check that
-both `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still answer.
+**Your own copy:** use the *Deploy to Cloudflare* button above. It forks the repository into your account, creates the
+`RELEASES` KV namespace, asks for the three secrets (see `.dev.vars.example`) and deploys the Worker
+`plexrpc-api-selfhosted` to a `workers.dev` address. To serve it from your own domain, add a `routes` entry to
+`wrangler.toml`. From the command line the same is `npm run deploy` after setting the secrets with
+`npx wrangler secret put DISCORD_CLIENT_ID` (same for `TMDB_READ_TOKEN`, `GOOGLE_BOOKS_API_KEY`).
+
+**The official API:** `npm run deploy:prod` deploys the Worker `plexrpc-api-v2` with `wrangler.production.toml`, a
+git-ignored copy of `wrangler.toml` that adds the production route `<api-host>/v2/*` and the existing KV namespace
+id. After deploying, check that both `/v2/health` (this Worker) and `/api/config/discord-id` (legacy Worker) still
+answer.
 
 ## License
 
