@@ -1,5 +1,6 @@
 # PlexRPC API (v2)
 
+[![CI](https://github.com/malvinarum/PlexRPC-API/actions/workflows/ci.yml/badge.svg)](https://github.com/malvinarum/PlexRPC-API/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/malvinarum/PlexRPC-API/blob/main/LICENSE)
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa)](https://github.com/sponsors/malvinarum)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow)](https://www.buymeacoffee.com/malvinarum)

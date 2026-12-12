@@ -1,0 +1,40 @@
+name: CI
+
+# Checks only: tests, typecheck and a dry-run deploy of the public wrangler.toml.
+# Needs no secrets and never deploys; production deploys stay manual (npm run deploy:prod).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24      # ships npm 11; wrangler needs Node 22.19+
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+      - name: Dry-run deploy (public config, as the Deploy to Cloudflare button uses it)
+        run: npx wrangler deploy --dry-run
+        env:
+          WRANGLER_HIDE_BANNER: "true"
+          WRANGLER_SEND_METRICS: "false"
