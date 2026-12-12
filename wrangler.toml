@@ -1,0 +1,30 @@
+name = "plexrpc-api-v2"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Only /v2/* — everything else on this hostname stays on the legacy Worker (Custom Domain).
+# Routes take precedence over Custom Domains on the same hostname.
+routes = [
+  { pattern = "api.example.com/v2/*", zone_name = "example.com" }
+]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# Secrets (set with `wrangler secret put <NAME>`):
+#   DISCORD_CLIENT_ID, TMDB_READ_TOKEN, GOOGLE_BOOKS_API_KEY
+
+# --- Bindings to add once created in the dashboard (see docs/API_v2.md §3) ---
+# [[kv_namespaces]]
+# binding = "RELEASES"
+# id = "<kv-namespace-id>"
+#
+# [[ratelimits]]
+# name = "METADATA_LIMITER"
+# namespace_id = "1001"
+# simple = { limit = 30, period = 60 }
+#
+# [[analytics_engine_datasets]]
+# binding = "ANALYTICS"
+# dataset = "plexrpc_api_v2"
